@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Korean Number Trainer</title>
+<style>
+:root{--bg:#0b1220;--panel:#152238;--panel2:#1d304b;--line:#314965;--text:#f4f7ff;--muted:#a8bad2;--gold:#ffd477;--blue:#83bdff;--green:#70e0ad;--red:#ff8795}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#34547a 0%,#14243a 36%,#0b1220 75%);color:var(--text);font:16px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif;padding:24px 16px}
+.app{max-width:760px;margin:auto}.header{text-align:center;margin:8px 0 22px}.eyebrow{color:var(--gold);font-size:12px;font-weight:800;letter-spacing:2px}.header h1{font-size:clamp(27px,5vw,40px);margin:5px 0}.header p{margin:0;color:var(--muted)}
+.tabs{display:flex;justify-content:center;gap:9px;margin:20px 0;flex-wrap:wrap}.tab,.btn{border:1px solid var(--line);background:#1b2c44;color:var(--text);border-radius:12px;padding:11px 17px;font-weight:750;cursor:pointer;transition:.18s}.tab.active,.btn.primary{background:linear-gradient(135deg,#32669c,#244a75);border-color:#6da9e6}.btn:hover,.tab:hover{filter:brightness(1.15);transform:translateY(-1px)}.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.panel{background:linear-gradient(150deg,rgba(27,44,68,.97),rgba(17,30,49,.98));border:1px solid var(--line);border-radius:24px;padding:clamp(18px,4vw,30px);box-shadow:0 24px 70px #0005}.hidden{display:none!important}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.metric{background:#0e1a2b;border:1px solid #2a405c;border-radius:15px;padding:12px;text-align:center}.metric strong{font-size:23px;display:block}.metric span{font-size:12px;color:var(--muted)}
+.progress{height:8px;background:#0a1422;border-radius:20px;overflow:hidden;margin:17px 0}.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#6caeff,#77e4b1);transition:width .25s}
+.stage{perspective:1200px;max-width:540px;margin:20px auto}.flip-card{height:310px;width:100%;position:relative;transform-style:preserve-3d;transition:transform .65s cubic-bezier(.2,.7,.2,1);cursor:pointer}.flip-card.flipped{transform:rotateY(180deg)}.face{position:absolute;inset:0;backface-visibility:hidden;border:1px solid #6687ad;border-radius:24px;display:flex;align-items:center;justify-content:center;flex-direction:column;overflow:hidden}.front{background:radial-gradient(circle at 50% 10%,#3b6087,#1b3452 65%,#15263e)}.back{transform:rotateY(180deg);background:radial-gradient(circle at 50% 10%,#3e5c65,#1b3a43 70%,#132a35)}.face:before{content:"";position:absolute;width:260px;height:260px;border:1px solid #ffffff12;border-radius:50%;box-shadow:0 0 0 28px #ffffff08,0 0 0 56px #ffffff05}.face-label{font-size:11px;letter-spacing:2px;color:#c3d5eb;font-weight:800;z-index:1}.big{font-size:clamp(82px,17vw,118px);font-weight:900;line-height:1.2;text-shadow:0 8px 30px #0005;z-index:1}.number{font-size:42px;color:var(--gold);font-weight:900;z-index:1}.key{margin-top:9px;padding:6px 14px;border-radius:10px;background:#0b1726;border:1px solid #718aa6;color:#b8dcff;font:700 18px ui-monospace,monospace;z-index:1}.tap{font-size:12px;color:#c3d5eb;margin-top:16px;z-index:1}
+.actions{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin:15px 0}.hint{text-align:center;color:var(--muted);font-size:13px}
+.quiz-head{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:13px}.quiz-area{text-align:center;padding:12px 0}.qhangul{font-size:clamp(75px,16vw,105px);font-weight:900;margin:8px 0 4px}.qprompt{color:var(--muted);margin:0 0 15px}.choices{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;max-width:460px;margin:18px auto}.choice{padding:14px 8px;border:1px solid #3c5876;background:#102038;border-radius:13px;color:white;font-size:20px;font-weight:850;cursor:pointer}.choice:hover{background:#24466a}.choice.selected{outline:2px solid var(--blue);background:#24466a}.choice.correct{background:#15533f;border-color:var(--green)}.choice.wrong{background:#652d3a;border-color:var(--red)}.feedback{min-height:28px;text-align:center;font-weight:800}.good{color:var(--green)}.bad{color:var(--red)}
+.result{text-align:center;padding:15px 5px}.result-score{font-size:clamp(48px,10vw,72px);font-weight:950;color:var(--gold);line-height:1.2}.result p{color:var(--muted)}.result-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}.result-grid div{background:#0e1a2b;border:1px solid #2a405c;border-radius:14px;padding:12px}.result-grid b{font-size:24px;display:block}.result-grid span{font-size:12px;color:var(--muted)}
+.footer{text-align:center;color:#8298b4;font-size:12px;margin:18px 0}
+@media(max-width:480px){.flip-card{height:265px}.choices{grid-template-columns:repeat(5,1fr);gap:6px}.choice{padding:12px 4px}.metric{padding:9px}.metric strong{font-size:20px}.panel{border-radius:19px}}
+</style></head>
+<body><main class="app">
+<header class="header"><div class="eyebrow">MAPLESTORY · STAFF TRAINING</div><h1>Korean Number Trainer</h1><p>Flashcard lật mặt & bài kiểm tra số tiếng Hàn 0–9</p></header>
+<nav class="tabs"><button class="tab active" data-view="flash">✦ Flashcard</button><button class="tab" data-view="test">✓ Kiểm tra</button></nav>
+<section id="flash" class="panel">
+<div class="metrics"><div class="metric"><strong id="fcPos">1/10</strong><span>Thẻ hiện tại</span></div><div class="metric"><strong id="fcKnown">0</strong><span>Đã thuộc</span></div><div class="metric"><strong id="fcRemain">10</strong><span>Còn lại</span></div></div>
+<div class="progress"><span id="fcBar"></span></div>
+<div class="stage"><div class="flip-card" id="flipCard" role="button" tabindex="0" aria-label="Lật flashcard">
+<div class="face front"><div class="face-label">KOREAN NUMBER</div><div class="big" id="frontWord">영</div><div class="tap">CHẠM ĐỂ LẬT THẺ</div></div>
+<div class="face back"><div class="face-label">ĐÁP ÁN</div><div class="number" id="backNumber">0</div><div class="key" id="backKey">dud</div><div class="tap">CHẠM ĐỂ QUAY LẠI</div></div>
+</div></div>
+<div class="actions"><button class="btn" id="fcPrev">← Trước</button><button class="btn primary" id="fcFlip">Lật thẻ</button><button class="btn" id="fcNext">Tiếp →</button></div>
+<div class="actions"><button class="btn" id="fcShuffle">⤨ Xáo trộn</button><button class="btn" id="fcReset">↻ Làm lại bộ thẻ</button></div>
+<p class="hint">Nhìn chữ Hangul và tự nhớ số trước khi lật thẻ. Đánh dấu để theo dõi tiến độ.</p>
+<div class="actions"><button class="btn" id="markAgain">× Cần ôn</button><button class="btn primary" id="markKnown">✓ Đã thuộc</button></div>
+</section>
+<section id="test" class="panel hidden">
+<div id="quizRun">
+<div class="quiz-head"><span id="qPos">Câu 1 / 10</span><span id="qScore">Đúng 0 · Sai 0</span></div><div class="progress"><span id="qBar"></span></div>
+<div class="quiz-area"><div class="face-label">CHỌN CHỮ SỐ TƯƠNG ỨNG</div><div class="qhangul" id="qWord">칠</div><p class="qprompt">Chữ này tương ứng với số nào?</p><div class="choices" id="choices"></div><div class="feedback" id="qFeedback"></div></div>
+<div class="actions"><button class="btn" id="qNext" disabled>Câu tiếp theo →</button><button class="btn" id="qRestart">↻ Làm lại bài test</button></div>
+</div>
+<div id="quizResult" class="result hidden"><div class="eyebrow">KẾT QUẢ BÀI KIỂM TRA</div><div class="result-score" id="resultScore">0/10</div><p id="resultMessage">Hoàn thành bài kiểm tra.</p><div class="result-grid"><div><b id="resultCorrect">0</b><span>Số câu đúng</span></div><div><b id="resultWrong">0</b><span>Số câu sai</span></div><div><b id="resultPercent">0%</b><span>Tỷ lệ chính xác</span></div></div><div class="actions"><button class="btn primary" id="resultRetry">↻ Làm lại bài test</button><button class="btn" id="resultShuffle">⤨ Test bộ câu mới</button></div></div>
+</section>
+<div class="footer">10 chữ số · Trộn ngẫu nhiên · Có thể làm lại không giới hạn</div>
+</main>
+<script>
+const source=[["영",0,"yeong","dud"],["일",1,"il","dlf"],["이",2,"i","dl"],["삼",3,"sam","tka"],["사",4,"sa","tk"],["오",5,"o","dh"],["육",6,"yuk","dbr"],["칠",7,"chil","clf"],["팔",8,"pal","vkf"],["구",9,"gu","rn"]];
+const $=id=>document.getElementById(id);let deck=[...source],fi=0,known=new Set(),missed=new Set();
+function shuffle(a){let x=[...a];for(let i=x.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]]}return x}
+function renderFlash(){let d=deck[fi];$("frontWord").textContent=d[0];$("backNumber").textContent=d[1];$("backKey").textContent="Phím gõ: "+d[3];$("fcPos").textContent=`${fi+1}/10`;$("fcKnown").textContent=known.size;$("fcRemain").textContent=10-known.size;$("fcBar").style.width=(known.size*10)+"%";$("flipCard").classList.remove("flipped");$("fcPrev").disabled=fi===0}
+function flip(){ $("flipCard").classList.toggle("flipped") }
+$("flipCard").onclick=flip;$("flipCard").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();flip()}};$("fcFlip").onclick=flip;
+$("fcPrev").onclick=()=>{if(fi>0){fi--;renderFlash()}};$("fcNext").onclick=()=>{if(fi<9){fi++;renderFlash()}};
+$("fcShuffle").onclick=()=>{deck=shuffle(deck);fi=0;renderFlash()};
+$("fcReset").onclick=()=>{deck=[...source];fi=0;known.clear();missed.clear();renderFlash()};
+$("markKnown").onclick=()=>{known.add(deck[fi][1]);missed.delete(deck[fi][1]);if(fi<9)fi++;renderFlash()};
+$("markAgain").onclick=()=>{missed.add(deck[fi][1]);known.delete(deck[fi][1]);if(fi<9)fi++;renderFlash()};
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t===b));$("flash").classList.toggle("hidden",b.dataset.view!=="flash");$("test").classList.toggle("hidden",b.dataset.view!=="test")});
+let questions=[],qi=0,correct=0,wrong=0,locked=false;
+function startQuiz(randomize=true){questions=randomize?shuffle(source):[...source];qi=0;correct=0;wrong=0;locked=false;$("quizRun").classList.remove("hidden");$("quizResult").classList.add("hidden");renderQuestion()}
+function renderQuestion(){let d=questions[qi];locked=false;$("qPos").textContent=`Câu ${qi+1} / ${questions.length}`;$("qScore").textContent=`Đúng ${correct} · Sai ${wrong}`;$("qBar").style.width=(qi/questions.length*100)+"%";$("qWord").textContent=d[0];$("qFeedback").textContent="";$("qFeedback").className="feedback";$("qNext").disabled=true;$("qNext").textContent=qi===9?"Xem kết quả →":"Câu tiếp theo →";$("choices").innerHTML="";shuffle([0,1,2,3,4,5,6,7,8,9]).forEach(n=>{let b=document.createElement("button");b.className="choice";b.textContent=n;b.onclick=()=>answer(n,b);$("choices").appendChild(b)})}
+function answer(n,button){if(locked)return;locked=true;let d=questions[qi],ok=n===d[1];if(ok)correct++;else wrong++;[...$("choices").children].forEach(b=>{b.disabled=true;if(Number(b.textContent)===d[1])b.classList.add("correct")});if(!ok)button.classList.add("wrong");$("qFeedback").textContent=ok?"✓ Chính xác!":"✕ Chưa đúng. Đáp án: "+d[1];$("qFeedback").className="feedback "+(ok?"good":"bad");$("qScore").textContent=`Đúng ${correct} · Sai ${wrong}`;$("qBar").style.width=((qi+1)/10*100*1)+"%";$("qNext").disabled=false}
+function showResult(){let pct=Math.round(correct/10*100);$("quizRun").classList.add("hidden");$("quizResult").classList.remove("hidden");$("resultScore").textContent=`${correct}/10`;$("resultCorrect").textContent=correct;$("resultWrong").textContent=wrong;$("resultPercent").textContent=pct+"%";$("resultMessage").textContent=pct>=90?"Xuất sắc! Bạn đã nắm rất chắc các chữ số.":pct>=70?"Khá tốt! Ôn lại các câu sai để nhớ lâu hơn.":"Hãy xem lại flashcard rồi thử lại nhé."}
+$("qNext").onclick=()=>{if(!locked)return;if(qi===9)showResult();else{qi++;renderQuestion()}};$("qRestart").onclick=()=>startQuiz(true);$("resultRetry").onclick=()=>startQuiz(false);$("resultShuffle").onclick=()=>startQuiz(true);
+renderFlash();startQuiz(true);
+</script></body></html>
