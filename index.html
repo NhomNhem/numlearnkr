@@ -56,11 +56,23 @@ $("fcReset").onclick=()=>{deck=[...source];fi=0;known.clear();missed.clear();ren
 $("markKnown").onclick=()=>{known.add(deck[fi][1]);missed.delete(deck[fi][1]);if(fi<9)fi++;renderFlash()};
 $("markAgain").onclick=()=>{missed.add(deck[fi][1]);known.delete(deck[fi][1]);if(fi<9)fi++;renderFlash()};
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t===b));$("flash").classList.toggle("hidden",b.dataset.view!=="flash");$("test").classList.toggle("hidden",b.dataset.view!=="test")});
-let questions=[],qi=0,correct=0,wrong=0,locked=false;
-function startQuiz(randomize=true){questions=randomize?shuffle(source):[...source];qi=0;correct=0;wrong=0;locked=false;$("quizRun").classList.remove("hidden");$("quizResult").classList.add("hidden");renderQuestion()}
+let questions=[],qi=0,correct=0,wrong=0,locked=false,lastQuestionOrder="";
+function startQuiz(randomize=true){
+  if(randomize){
+    let next=shuffle(source);
+    let signature=next.map(x=>x[1]).join("");
+    // Avoid immediately repeating the exact same question sequence.
+    for(let tries=0;signature===lastQuestionOrder && tries<8;tries++){
+      next=shuffle(source);signature=next.map(x=>x[1]).join("");
+    }
+    questions=next;lastQuestionOrder=signature;
+  }else{questions=[...source];}
+  qi=0;correct=0;wrong=0;locked=false;
+  $("quizRun").classList.remove("hidden");$("quizResult").classList.add("hidden");renderQuestion()
+}
 function renderQuestion(){let d=questions[qi];locked=false;$("qPos").textContent=`Câu ${qi+1} / ${questions.length}`;$("qScore").textContent=`Đúng ${correct} · Sai ${wrong}`;$("qBar").style.width=(qi/questions.length*100)+"%";$("qWord").textContent=d[0];$("qFeedback").textContent="";$("qFeedback").className="feedback";$("qNext").disabled=true;$("qNext").textContent=qi===9?"Xem kết quả →":"Câu tiếp theo →";$("choices").innerHTML="";shuffle([0,1,2,3,4,5,6,7,8,9]).forEach(n=>{let b=document.createElement("button");b.className="choice";b.textContent=n;b.onclick=()=>answer(n,b);$("choices").appendChild(b)})}
 function answer(n,button){if(locked)return;locked=true;let d=questions[qi],ok=n===d[1];if(ok)correct++;else wrong++;[...$("choices").children].forEach(b=>{b.disabled=true;if(Number(b.textContent)===d[1])b.classList.add("correct")});if(!ok)button.classList.add("wrong");$("qFeedback").textContent=ok?"✓ Chính xác!":"✕ Chưa đúng. Đáp án: "+d[1];$("qFeedback").className="feedback "+(ok?"good":"bad");$("qScore").textContent=`Đúng ${correct} · Sai ${wrong}`;$("qBar").style.width=((qi+1)/10*100*1)+"%";$("qNext").disabled=false}
 function showResult(){let pct=Math.round(correct/10*100);$("quizRun").classList.add("hidden");$("quizResult").classList.remove("hidden");$("resultScore").textContent=`${correct}/10`;$("resultCorrect").textContent=correct;$("resultWrong").textContent=wrong;$("resultPercent").textContent=pct+"%";$("resultMessage").textContent=pct>=90?"Xuất sắc! Bạn đã nắm rất chắc các chữ số.":pct>=70?"Khá tốt! Ôn lại các câu sai để nhớ lâu hơn.":"Hãy xem lại flashcard rồi thử lại nhé."}
-$("qNext").onclick=()=>{if(!locked)return;if(qi===9)showResult();else{qi++;renderQuestion()}};$("qRestart").onclick=()=>startQuiz(true);$("resultRetry").onclick=()=>startQuiz(false);$("resultShuffle").onclick=()=>startQuiz(true);
+$("qNext").onclick=()=>{if(!locked)return;if(qi===9)showResult();else{qi++;renderQuestion()}};$("qRestart").onclick=()=>startQuiz(true);$("resultRetry").onclick=()=>startQuiz(true);$("resultShuffle").onclick=()=>startQuiz(true);
 renderFlash();startQuiz(true);
 </script></body></html>
