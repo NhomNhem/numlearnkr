@@ -20,7 +20,7 @@
 </style></head>
 <body><main class="app">
 <header class="header"><div class="eyebrow">MAPLESTORY · STAFF TRAINING</div><h1>Korean Number Trainer</h1><p>Flashcard lật mặt & bài kiểm tra số tiếng Hàn 0–9</p></header>
-<nav class="tabs"><button class="tab active" data-view="flash">✦ Flashcard</button><button class="tab" data-view="test">✓ Kiểm tra</button><button class="tab" data-view="captcha">⏱ Luyện số</button><button class="tab" data-view="vocab">가 Từ vựng game</button></nav>
+<nav class="tabs"><button class="tab active" data-view="flash">🔢 Flashcard số</button><button class="tab" data-view="colors">🎨 Flashcard màu</button><button class="tab" data-view="test">✓ Kiểm tra</button><button class="tab" data-view="captcha">⏱ Luyện số</button><button class="tab" data-view="vocab">가 Từ vựng game</button></nav>
 <section id="flash" class="panel">
 <div class="metrics"><div class="metric"><strong id="fcPos">1/10</strong><span>Thẻ hiện tại</span></div><div class="metric"><strong id="fcKnown">0</strong><span>Đã thuộc</span></div><div class="metric"><strong id="fcRemain">10</strong><span>Còn lại</span></div></div>
 <div class="progress"><span id="fcBar"></span></div>
@@ -32,6 +32,19 @@
 <div class="actions"><button class="btn" id="fcShuffle">⤨ Xáo trộn</button><button class="btn" id="fcReset">↻ Làm lại bộ thẻ</button></div>
 <p class="hint">Nhìn chữ Hangul và tự nhớ số trước khi lật thẻ. Đánh dấu để theo dõi tiến độ.</p>
 <div class="actions"><button class="btn" id="markAgain">× Cần ôn</button><button class="btn primary" id="markKnown">✓ Đã thuộc</button></div>
+</section>
+<section id="colors" class="panel hidden">
+<div class="eyebrow">KOREAN COLORS · FLASHCARDS</div>
+<div class="metrics"><div class="metric"><strong id="colorPos">1/5</strong><span>Thẻ hiện tại</span></div><div class="metric"><strong id="colorKnown">0</strong><span>Đã thuộc</span></div><div class="metric"><strong id="colorRemain">5</strong><span>Còn lại</span></div></div>
+<div class="progress"><span id="colorBar"></span></div>
+<div class="stage"><div class="flip-card" id="colorFlipCard" role="button" tabindex="0" aria-label="Lật flashcard màu">
+<div class="face front"><div class="face-label">KOREAN COLOR</div><div class="big" id="colorFront">흰색</div><div class="tap">CHẠM ĐỂ LẬT THẺ</div></div>
+<div class="face back"><div class="face-label">NGHĨA TIẾNG VIỆT</div><div class="number" id="colorBack">Màu trắng</div><div class="tap">CHẠM ĐỂ QUAY LẠI</div></div>
+</div></div>
+<div class="actions"><button class="btn" id="colorPrev">← Trước</button><button class="btn primary" id="colorFlip">Lật thẻ</button><button class="btn" id="colorNext">Tiếp →</button></div>
+<div class="actions"><button class="btn" id="colorShuffle">⤨ Xáo trộn</button><button class="btn" id="colorReset">↻ Làm lại bộ màu</button></div>
+<p class="hint">Bộ thẻ màu được tách riêng, không trộn với flashcard số.</p>
+<div class="actions"><button class="btn" id="colorAgain">× Cần ôn</button><button class="btn primary" id="colorMarkKnown">✓ Đã thuộc</button></div>
 </section>
 <section id="test" class="panel hidden">
 <div id="quizRun">
@@ -77,7 +90,7 @@ $("fcShuffle").onclick=()=>{deck=shuffle(deck);fi=0;renderFlash()};
 $("fcReset").onclick=()=>{deck=[...source];fi=0;known.clear();missed.clear();renderFlash()};
 $("markKnown").onclick=()=>{known.add(deck[fi][1]);missed.delete(deck[fi][1]);if(fi<9)fi++;renderFlash()};
 $("markAgain").onclick=()=>{missed.add(deck[fi][1]);known.delete(deck[fi][1]);if(fi<9)fi++;renderFlash()};
-document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t===b));["flash","test","captcha","vocab"].forEach(id=>$(id).classList.toggle("hidden",b.dataset.view!==id));if(b.dataset.view!=="captcha"&&capInterval!==null){clearInterval(capInterval);capInterval=null;capActive=false;}if(b.dataset.view!=="vocab"&&vInterval!==null){clearInterval(vInterval);vInterval=null;vActive=false;}});
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t===b));["flash","colors","test","captcha","vocab"].forEach(id=>$(id).classList.toggle("hidden",b.dataset.view!==id));if(b.dataset.view!=="captcha"&&capInterval!==null){clearInterval(capInterval);capInterval=null;capActive=false;}if(b.dataset.view!=="vocab"&&vInterval!==null){clearInterval(vInterval);vInterval=null;vActive=false;}});
 let questions=[],qi=0,correct=0,wrong=0,locked=false,lastQuestionOrder="";
 function startQuiz(randomize=true){
   if(randomize){
@@ -154,5 +167,17 @@ function vStartGame(){if(vInterval!==null)clearInterval(vInterval);vQuestions=sh
 function vRender(){if(vIndex>=vQuestions.length){vStop("Hoàn thành 30 câu! Đúng "+vCorrect+", sai "+vWrong+".");return;}const item=vQuestions[vIndex],reverse=Math.random()<.5;$("vDirection").textContent=reverse?"CHỌN TỪ TIẾNG HÀN":"CHỌN NGHĨA TIẾNG VIỆT";$("vWord").textContent=reverse?item[1]:item[0];const correct=reverse?item[0]:item[1];const pool=shuffle(vocabItems.filter(x=>x!==item)).slice(0,3).map(x=>reverse?x[0]:x[1]);const opts=shuffle([correct,...pool]);$("vOptions").innerHTML="";opts.forEach(value=>{const b=document.createElement("button");b.className="vocab-option";b.textContent=value;b.onclick=()=>vAnswer(value,correct,b);$("vOptions").appendChild(b);});$("vDone").textContent=vIndex;}
 function vAnswer(value,correct,button){if(!vActive)return;const ok=value===correct;if(ok)vCorrect++;else vWrong++;[...$("vOptions").children].forEach(b=>{b.disabled=true;if(b.textContent===correct)b.classList.add("correct");});if(!ok)button.classList.add("wrong");$("vCorrect").textContent=vCorrect;$("vWrong").textContent=vWrong;$("vStatus").textContent=ok?"✓ Chính xác!":"✕ Đáp án: "+correct;$("vStatus").className="captcha-status "+(ok?"good":"bad");vIndex++;$("vDone").textContent=vIndex;setTimeout(()=>{if(vActive)vRender();},350);}
 $("vStart").onclick=vStartGame;
+const colorSource=[["흰색","Màu trắng"],["보라색","Màu tím"],["빨간색","Màu đỏ"],["노란색","Màu vàng"],["파란색","Màu xanh dương"]];
+let colorDeck=[...colorSource],colorIndex=0,colorKnown=new Set(),colorMissed=new Set();
+function renderColor(){const d=colorDeck[colorIndex];$("colorFront").textContent=d[0];$("colorBack").textContent=d[1];$("colorPos").textContent=(colorIndex+1)+"/"+colorDeck.length;$("colorKnown").textContent=colorKnown.size;$("colorRemain").textContent=colorDeck.length-colorKnown.size;$("colorBar").style.width=(colorKnown.size/colorDeck.length*100)+"%";$("colorFlipCard").classList.remove("flipped");$("colorPrev").disabled=colorIndex===0;}
+function flipColor(){$("colorFlipCard").classList.toggle("flipped");}
+$("colorFlipCard").onclick=flipColor;$("colorFlipCard").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();flipColor();}};$("colorFlip").onclick=flipColor;
+$("colorPrev").onclick=()=>{if(colorIndex>0){colorIndex--;renderColor();}};
+$("colorNext").onclick=()=>{if(colorIndex<colorDeck.length-1){colorIndex++;renderColor();}};
+$("colorShuffle").onclick=()=>{colorDeck=shuffle(colorDeck);colorIndex=0;renderColor();};
+$("colorReset").onclick=()=>{colorDeck=[...colorSource];colorIndex=0;colorKnown.clear();colorMissed.clear();renderColor();};
+$("colorMarkKnown").onclick=()=>{colorKnown.add(colorDeck[colorIndex][0]);colorMissed.delete(colorDeck[colorIndex][0]);if(colorIndex<colorDeck.length-1)colorIndex++;renderColor();};
+$("colorAgain").onclick=()=>{colorMissed.add(colorDeck[colorIndex][0]);colorKnown.delete(colorDeck[colorIndex][0]);if(colorIndex<colorDeck.length-1)colorIndex++;renderColor();};
+renderColor();
 renderFlash();startQuiz(true);
 </script></body></html>
