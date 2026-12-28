@@ -45,8 +45,8 @@
 <div class="eyebrow">LUYỆN PHẢN XẠ · KHÔNG KẾT NỐI GAME</div>
 <div class="timer-wrap"><div><strong>Chế độ 25 giây</strong><div class="hint">Nhìn Hangul và nhập chữ số tương ứng.</div></div><div class="timer" id="capTimer">25</div></div>
 <div class="progress"><span id="capBar"></span></div>
-<div class="captcha-prompt"><div class="face-label">NHẬP SỐ TƯƠNG ỨNG</div><div class="captcha-word" id="capWord">칠</div><div class="hint">Ví dụ: 칠 → 7</div></div>
-<div class="answer-row"><input id="capAnswer" type="number" inputmode="numeric" min="0" max="9" placeholder="0–9" aria-label="Nhập chữ số"><button class="btn primary" id="capSubmit">Trả lời</button></div>
+<div class="captcha-prompt"><div class="face-label">NHẬP SỐ TƯƠNG ỨNG</div><div class="captcha-word" id="capWord">칠</div><div class="hint" id="capHint">Đọc và nhập đáp án</div></div>
+<div class="answer-row"><input id="capAnswer" type="text" inputmode="numeric" autocomplete="off" placeholder="Nhập đáp án" aria-label="Nhập đáp án"><button class="btn primary" id="capSubmit">Trả lời</button></div>
 <div class="captcha-status" id="capStatus">Nhấn Bắt đầu để luyện tập.</div>
 <div class="captcha-stats"><span>Đúng: <b id="capCorrect">0</b></span><span>Sai: <b id="capWrong">0</b></span><span>Đã làm: <b id="capDone">0</b></span></div>
 <div class="actions"><button class="btn primary" id="capStart">▶ Bắt đầu / Chơi lại</button></div>
@@ -85,36 +85,53 @@ function renderQuestion(){let d=questions[qi];locked=false;$("qPos").textContent
 function answer(n,button){if(locked)return;locked=true;let d=questions[qi],ok=n===d[1];if(ok)correct++;else wrong++;[...$("choices").children].forEach(b=>{b.disabled=true;if(Number(b.textContent)===d[1])b.classList.add("correct")});if(!ok)button.classList.add("wrong");$("qFeedback").textContent=ok?"✓ Chính xác!":"✕ Chưa đúng. Đáp án: "+d[1];$("qFeedback").className="feedback "+(ok?"good":"bad");$("qScore").textContent=`Đúng ${correct} · Sai ${wrong}`;$("qBar").style.width=((qi+1)/10*100*1)+"%";$("qNext").disabled=false}
 function showResult(){let pct=Math.round(correct/10*100);$("quizRun").classList.add("hidden");$("quizResult").classList.remove("hidden");$("resultScore").textContent=`${correct}/10`;$("resultCorrect").textContent=correct;$("resultWrong").textContent=wrong;$("resultPercent").textContent=pct+"%";$("resultMessage").textContent=pct>=90?"Xuất sắc! Bạn đã nắm rất chắc các chữ số.":pct>=70?"Khá tốt! Ôn lại các câu sai để nhớ lâu hơn.":"Hãy xem lại flashcard rồi thử lại nhé."}
 $("qNext").onclick=()=>{if(!locked)return;if(qi===9)showResult();else{qi++;renderQuestion()}};$("qRestart").onclick=()=>startQuiz(true);$("resultRetry").onclick=()=>startQuiz(true);$("resultShuffle").onclick=()=>startQuiz(true);
+const capModes=["single","sequence","reverse"];
 let capOrder=[],capIndex=0,capCorrect=0,capWrong=0,capTime=25,capInterval=null,capActive=false;
 function capStop(message){
   capActive=false;if(capInterval!==null){clearInterval(capInterval);capInterval=null;}
   $("capAnswer").disabled=true;$("capSubmit").disabled=true;$("capStart").textContent="↻ Chơi lại";
   $("capStatus").textContent=message;$("capStatus").className="captcha-status "+(capTime>0?"good":"bad");
 }
+function capMakeTask(){
+  const mode=capModes[Math.floor(Math.random()*capModes.length)];
+  if(mode==="single"){
+    const d=source[Math.floor(Math.random()*source.length)];
+    return {prompt:d[0],hint:"Đọc chữ Hangul và nhập một chữ số.",answer:String(d[1]),inputMode:"numeric",placeholder:"0–9"};
+  }
+  if(mode==="sequence"){
+    const length=3+Math.floor(Math.random()*3),digits=Array.from({length},()=>Math.floor(Math.random()*10));
+    return {prompt:digits.map(n=>source[n][0]).join(" "),hint:"Đọc cả chuỗi Hangul và nhập liền các chữ số (3–5 số).",answer:digits.join(""),inputMode:"numeric",placeholder:"Ví dụ: 204"};
+  }
+  const length=2+Math.floor(Math.random()*3),digits=Array.from({length},()=>Math.floor(Math.random()*10));
+  return {prompt:digits.join(" "),hint:"Đổi từng chữ số sang Hangul và nhập liền, cách nhau bằng dấu cách.",answer:digits.map(n=>source[n][0]).join(" "),inputMode:"text",placeholder:"Hangul"};
+}
 function capRender(){
-  if(capIndex>=capOrder.length){capStop("Hoàn thành! Hết 10 câu trước khi hết giờ.");return;}
-  $("capWord").textContent=capOrder[capIndex][0];$("capDone").textContent=capIndex;
-  $("capAnswer").value="";$("capAnswer").focus();
+  if(capIndex>=capOrder.length){capStop("Hoàn thành 20 lượt! Đúng "+capCorrect+", sai "+capWrong+".");return;}
+  const task=capOrder[capIndex];$("capWord").textContent=task.prompt;$("capHint").textContent=task.hint;$("capDone").textContent=capIndex;
+  $("capAnswer").value="";$("capAnswer").inputMode=task.inputMode;$("capAnswer").placeholder=task.placeholder;$("capAnswer").focus();
 }
 function capTick(){
   capTime--;$("capTimer").textContent=capTime;$("capBar").style.width=((25-capTime)/25*100)+"%";
   $("capTimer").classList.toggle("urgent",capTime<=7);
-  if(capTime<=0)capStop("Hết giờ! Nhấn Chơi lại để thử lần nữa.");
+  if(capTime<=0)capStop("Hết giờ! Nhấn Chơi lại để luyện tiếp.");
 }
 function capStart(){
   if(capInterval!==null){clearInterval(capInterval);capInterval=null;}
-  capOrder=shuffle([...source,...source]);capIndex=0;capCorrect=0;capWrong=0;capTime=25;capActive=true;
+  capOrder=shuffle(Array.from({length:20},()=>capMakeTask()));capIndex=0;capCorrect=0;capWrong=0;capTime=25;capActive=true;
   $("capCorrect").textContent="0";$("capWrong").textContent="0";$("capDone").textContent="0";$("capTimer").textContent="25";$("capTimer").classList.remove("urgent");$("capBar").style.width="0%";
   $("capAnswer").disabled=false;$("capSubmit").disabled=false;$("capStart").textContent="↻ Chơi lại";$("capStatus").textContent="Bắt đầu nào!";$("capStatus").className="captcha-status";
   capRender();capInterval=setInterval(capTick,1000);
 }
 function capAnswer(){
-  if(!capActive)return;let raw=$("capAnswer").value.trim();if(!/^[0-9]$/.test(raw)){$("capStatus").textContent="Nhập một chữ số từ 0 đến 9.";return;}
-  let ok=Number(raw)===capOrder[capIndex][1];if(ok){capCorrect++;$("capStatus").textContent="✓ Chính xác!";$("capStatus").className="captcha-status good";}
-  else{capWrong++;$("capStatus").textContent="✕ Chưa đúng. Đáp án là "+capOrder[capIndex][1]+"."; $("capStatus").className="captcha-status bad";}
+  if(!capActive)return;const task=capOrder[capIndex],raw=$("capAnswer").value.trim().replace(/\\s+/g," ");
+  if(!raw){$("capStatus").textContent="Hãy nhập đáp án trước.";return;}
+  const normalize=s=>s.replace(/\\s+/g," ").trim();
+  const ok=normalize(raw)===normalize(task.answer);
+  if(ok){capCorrect++;$("capStatus").textContent="✓ Chính xác!";$("capStatus").className="captcha-status good";}
+  else{capWrong++;$("capStatus").textContent="✕ Đáp án đúng: "+task.answer;$("capStatus").className="captcha-status bad";}
   $("capCorrect").textContent=capCorrect;$("capWrong").textContent=capWrong;capIndex++;$("capDone").textContent=capIndex;
   if(capIndex>=capOrder.length){capStop("Hoàn thành 20 lượt! Đúng "+capCorrect+", sai "+capWrong+".");return;}
-  setTimeout(()=>{if(capActive)capRender();},250);
+  setTimeout(()=>{if(capActive)capRender();},350);
 }
 $("capStart").onclick=capStart;$("capSubmit").onclick=capAnswer;$("capAnswer").addEventListener("keydown",e=>{if(e.key==="Enter")capAnswer();});
 renderFlash();startQuiz(true);
